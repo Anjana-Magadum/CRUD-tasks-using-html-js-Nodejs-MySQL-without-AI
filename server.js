@@ -27,7 +27,8 @@ db.connect((error) => {
                     firstname VARCHAR(100) NOT NULL,
                     lastname VARCHAR(100) NOT NULL,
                     password VARCHAR(255) NOT NULL,
-                    emailId VARCHAR(255) NOT NULL
+                    emailId VARCHAR(255) NOT NULL,
+                    UNIQUE KEY unique_emailId (emailId)
                 )
             `;
 
@@ -49,6 +50,12 @@ app.post("/register", (req, res) => {
 
     db.query(insertSql, [firstname, lastname, password, emailId], (error, result) => {
         if (error) {
+            if (error.code === "ER_DUP_ENTRY") {
+                return res.status(409).json({
+                    message: "An account with this email already exists. Please use a different email."
+                });
+            }
+
             console.error(error);
             return res.status(500).json({ message: "Database error" });
         }
