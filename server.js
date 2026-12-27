@@ -44,6 +44,19 @@ db.connect((error) => {
     });
 });
 
+app.get("/users", (req, res) => {
+    const selectSql = "SELECT id, firstname, lastname, emailId FROM users ORDER BY id";
+
+    db.query(selectSql, (error, users) => {
+        if (error) {
+            console.error(error);
+            return res.status(500).json({ message: "Could not retrieve users" });
+        }
+
+        res.status(200).json(users);
+    });
+});
+
 app.post("/register", (req, res) => {
     const { firstname, lastname, password, emailId } = req.body;
     const insertSql = "INSERT INTO users (firstname, lastname, password, emailId) VALUES (?, ?, ?, ?)";
